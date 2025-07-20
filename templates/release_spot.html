@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Release Parking Spot</title>
+</head>
+<body>
+    <h2>Release Parking Spot</h2>
+    <table border="1">
+        <tr>
+            <th>Spot ID</th>
+            <td>{{ spot.id }}</td>
+        </tr>
+        <tr>
+            <th>Username</th>
+            <td>{{ reservation.user.username }}</td>
+        </tr>
+        <tr>
+            <th>Vehicle Type</th>
+            <td>{{ reservation.user.vehicle_type }}</td>
+        </tr>
+        <tr>
+            <th>Parking In Time</th>
+            <td>{{ reservation.parking_timestamp }}</td>
+        </tr>
+        <tr>
+            <th>Release Out Time</th>
+            <td>
+                {% if preview %}
+                    {{ preview_leaving_time }}
+                {% elif reservation.leaving_timestamp %}
+                    {{ reservation.leaving_timestamp }}
+                {% else %}
+                    Not released yet
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <th>Total Time (min:sec)</th>
+            <td>
+                {% if preview %}
+                    {% set total_seconds = (preview_leaving_time - reservation.parking_timestamp).total_seconds()|int %}
+                    {% set minutes = total_seconds // 60 %}
+                    {% set seconds = total_seconds % 60 %}
+                    {{ minutes }}:{{ '%02d' % seconds }}
+                {% elif reservation.leaving_timestamp %}
+                    {% set total_seconds = (reservation.leaving_timestamp - reservation.parking_timestamp).total_seconds()|int %}
+                    {% set minutes = total_seconds // 60 %}
+                    {% set seconds = total_seconds % 60 %}
+                    {{ minutes }}:{{ '%02d' % seconds }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <th>Cost</th>
+            <td>
+                {% if preview %}
+                    {% set total_seconds = (preview_leaving_time - reservation.parking_timestamp).total_seconds()|int %}
+                    {% set minutes = total_seconds // 60 %}
+                    {% set cost = spot.lot.price * minutes %}
+                    ₹{{ cost }}
+                {% elif reservation.leaving_timestamp %}
+                    {% set total_seconds = (reservation.leaving_timestamp - reservation.parking_timestamp).total_seconds()|int %}
+                    {% set minutes = total_seconds // 60 %}
+                    {% set cost = spot.lot.price * minutes %}
+                    ₹{{ cost }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    {% if preview %}
+    <form method="post" style="display:inline;">
+        <button type="submit">Confirm Release</button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('user_dashboard', username=reservation.user.username) }}">Back to Dashboard</a>
+</body>
+</html>

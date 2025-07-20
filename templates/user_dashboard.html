@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+</head>
+<body>
+    <h1>User Dashboard</h1>
+    <p>Welcome, {{ user.first_name }}</p>
+    <nav>
+        
+        <a href="/">Logout</a>
+    </nav>
+
+    {% if active_reservation %}
+        <h2>Current Parking</h2>
+        <p>
+            Lot: {{ active_reservation.spot.lot.prime_location_name }}<br>
+            Spot ID: {{ active_reservation.spot.id }}<br>
+            Parked at: {{ active_reservation.parking_timestamp }}
+        </p>
+        <a href="{{ url_for('release_spot', spot_id=active_reservation.spot.id) }}">
+            <button type="button">Release Parking</button>
+        </a>
+    {% else %}
+
+    <h2>Available Parking Lots</h2>
+    <ul>
+    {% for lot in available_lots %}
+        <li>
+            {{ lot.prime_location_name }} (Available: {{ lot.spots|selectattr('status', 'equalto', 'A')|list|length }})
+            - Cost per min: ₹{{ lot.price }}
+            <a href="{{ url_for('reserve_spot', lot_id=lot.id) }}">
+                <button type="button">Reserve</button>
+            </a>
+        </li>
+    {% endfor %}
+    </ul>
+
+    {% endif %}
+
+    <a href="{{ url_for('user_summary_chart', username=user.username) }}">
+        <button type="button">Summary Chart</button>
+    </a>
+
+    <h2>Parking History</h2>
+    <table border="1">
+        <tr>
+            <th>Lot</th>
+            <th>Spot</th>
+            <th>Parked In</th>
+            <th>Parked Out</th>
+            <th>Duration (minutes)</th>
+            <th>Parking Cost</th>
+        </tr>
+        {% for r in history %}
+        <tr>
+            <td>{{ r.spot.lot.prime_location_name }}</td>
+            <td>{{ r.spot.id }}</td>
+            <td>{{ r.parking_timestamp }}</td>
+            <td>{{ r.leaving_timestamp or 'Active' }}</td>
+            <td>
+                {% if r.leaving_timestamp %}
+                    {% set total_seconds = (r.leaving_timestamp - r.parking_timestamp).total_seconds()|int %}
+                    {% set minutes = total_seconds // 60 %}
+                    {% set seconds = total_seconds % 60 %}
+                    {{ minutes }}:{{ '%02d' % seconds }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if r.leaving_timestamp %}
+                    ₹{{ r.parking_cost|round(2) }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>

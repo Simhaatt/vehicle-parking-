@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Parking History for {{ user.username }}</title>
+</head>
+<body>
+    <h2>Parking History for {{ user.first_name }} ({{ user.username }})</h2>
+    <a href="{{ url_for('users') }}">&larr; Back to Users</a>
+    <table border="1">
+        <tr>
+            <th>Lot</th>
+            <th>Spot</th>
+            <th>Parked In</th>
+            <th>Parked Out</th>
+            <th>Duration (minutes)</th>
+            <th>Parking Cost</th>
+        </tr>
+        {% for r in history %}
+        <tr>
+            <td>{{ r.spot.lot.prime_location_name }}</td>
+            <td>{{ r.spot.id }}</td>
+            <td>{{ r.parking_timestamp }}</td>
+            <td>{{ r.leaving_timestamp or 'Active' }}</td>
+            <td>
+                {% if r.leaving_timestamp %}
+                    {% set total_seconds = (r.leaving_timestamp - r.parking_timestamp).total_seconds()|int %}
+                    {% set minutes = total_seconds // 60 %}
+                    {% set seconds = total_seconds % 60 %}
+                    {{ minutes }}:{{ '%02d' % seconds }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if r.leaving_timestamp %}
+                    ₹{{ r.parking_cost|round(2) }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

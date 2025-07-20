@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reserve Parking Spot</title>
+</head>
+<body>
+    <h2>Reserve Parking Spot</h2>
+    <form method="post">
+        <label for="lot_id">Lot No:</label>
+        <input type="text" id="lot_id" name="lot_id" value="{{ lot.id }}" readonly><br><br>
+
+        <label for="spot_id">Spot No:</label>
+        <input type="text" id="spot_id" name="spot_id" value="{{ spot.id }}" readonly><br><br>
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" value="{{ user.username }}" readonly><br><br>
+
+        <label for="vehicle_type">Vehicle Type:</label>
+        <input type="text" id="vehicle_type" name="vehicle_type" value="{{ user.vehicle_type }}" readonly><br><br>
+
+        <button type="submit">Reserve</button>
+    </form>
+</body>
+</html>
